@@ -1,7 +1,7 @@
-FROM eclipse-temurin:17
+FROM eclipse-temurin:8-jdk
 
 ENV SERVERDIR="${HOMEDIR}/magiculture2/"
-ENV SERVERPORT=23456
+ENV SERVERPORT=25565
 ENV SERVERZIP="https://mediafiles.forgecdn.net/files/3840/660/MC2+Server+Files+-+0.8.6.3.zip"
 	
 COPY ["start_server.sh", "${SERVERDIR}"]
@@ -20,7 +20,11 @@ RUN set -x \
 	&& wget "${SERVERZIP}" -P "${HOMEDIR}/" \
 	&& unzip "${HOMEDIR}"/*.zip -d "${SERVERDIR}/" \
 	&& rm "${HOMEDIR}"/*.zip \
+	&& chmod +x "${SERVERDIR}"/*.jar \
+	&& find ${SERVERDIR} -name "*.jar" -exec chmod +x {} \; \
 	&& echo "eula=true" > "${SERVERDIR}/eula.txt"
+
+WORKDIR ${SERVERDIR}
 
 USER ${USER}
 	
@@ -28,4 +32,6 @@ EXPOSE ${SERVERPORT}
 
 VOLUME ${SERVERDIR}
 
-CMD ["bash"]
+STOPSIGNAL SIGTERM
+
+CMD ["bash", "/magiculture2/start_server.sh"]
